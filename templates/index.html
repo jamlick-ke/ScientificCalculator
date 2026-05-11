@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Scientific Calculator - Premium Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top left, #1a1c2c, #4a192c);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .calc-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .calc-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .calc-btn:active {
+            transform: scale(0.95);
+        }
+
+        .display-font {
+            font-family: 'JetBrains+Mono', monospace;
+        }
+
+        .neon-text {
+            text-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
+        }
+
+        .suggest-item:hover {
+            background: rgba(236, 72, 153, 0.2);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-10 flex flex-col items-center">
+
+    <header class="mb-8 text-center">
+        <h1 class="text-4xl font-bold neon-text mb-2 tracking-tight">QUANTUM CALC <span class="text-xs font-light px-2 py-1 rounded bg-pink-600 align-middle ml-2">PRO AI</span></h1>
+        <p class="text-gray-400 font-light">The next generation of mathematical intelligence</p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full max-w-6xl">
+
+        <!-- Main Calculator UI -->
+        <div class="lg:col-span-8 glass rounded-3xl p-6 flex flex-col h-full">
+            <div class="bg-black/40 rounded-2xl p-6 mb-6 text-right overflow-hidden border border-white/5">
+                <div id="history" class="text-gray-500 text-sm h-6 mb-1 display-font"></div>
+                <div id="display" class="text-4xl font-semibold display-font break-all">0</div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-3">
+                <!-- Functions -->
+                <button class="calc-btn p-4 rounded-xl text-pink-400 font-semibold" onclick="setOp('sin')">sin</button>
+                <button class="calc-btn p-4 rounded-xl text-pink-400 font-semibold" onclick="setOp('cos')">cos</button>
+                <button class="calc-btn p-4 rounded-xl text-pink-400 font-semibold" onclick="setOp('tan')">tan</button>
+                <button class="calc-btn p-4 rounded-xl text-yellow-400 font-bold" onclick="clearDisplay()">AC</button>
+
+                <button class="calc-btn p-4 rounded-xl text-pink-400 font-semibold" onclick="setOp('log')">log</button>
+                <button class="calc-btn p-4 rounded-xl text-pink-400 font-semibold" onclick="setOp('ln')">ln</button>
+                <button class="calc-btn p-4 rounded-xl text-pink-400 font-semibold" onclick="setOp('sqrt')">√</button>
+                <button class="calc-btn p-4 rounded-xl text-pink-400 font-semibold" onclick="setOp('div')">/</button>
+
+                <button class="calc-btn p-4 rounded-xl" onclick="append(7)">7</button>
+                <button class="calc-btn p-4 rounded-xl" onclick="append(8)">8</button>
+                <button class="calc-btn p-4 rounded-xl" onclick="append(9)">9</button>
+                <button class="calc-btn p-4 rounded-xl text-pink-400 font-semibold" onclick="setOp('mul')">×</button>
+
+                <button class="calc-btn p-4 rounded-xl" onclick="append(4)">4</button>
+                <button class="calc-btn p-4 rounded-xl" onclick="append(5)">5</button>
+                <button class="calc-btn p-4 rounded-xl" onclick="append(6)">6</button>
+                <button class="calc-btn p-4 rounded-xl text-pink-400 font-semibold" onclick="setOp('sub')">-</button>
+
+                <button class="calc-btn p-4 rounded-xl" onclick="append(1)">1</button>
+                <button class="calc-btn p-4 rounded-xl" onclick="append(2)">2</button>
+                <button class="calc-btn p-4 rounded-xl" onclick="append(3)">3</button>
+                <button class="calc-btn p-4 rounded-xl text-pink-400 font-semibold" onclick="setOp('add')">+</button>
+
+                <button class="calc-btn p-4 rounded-xl" onclick="append(0)">0</button>
+                <button class="calc-btn p-4 rounded-xl" onclick="append('.')">.</button>
+                <button class="calc-btn p-4 rounded-xl text-blue-400 font-semibold" onclick="setOp('pow')">xʸ</button>
+                <button class="calc-btn p-4 rounded-xl bg-pink-600/80 hover:bg-pink-600 text-white font-bold" onclick="calculate()">=</button>
+            </div>
+        </div>
+
+        <!-- AI Assistant & Sidebar -->
+        <div class="lg:col-span-4 flex flex-col gap-6">
+
+            <!-- AI Chat -->
+            <div class="glass rounded-3xl p-5 flex-1 flex flex-col min-h-[300px]">
+                <div class="flex items-center gap-2 mb-4 text-pink-400">
+                    <i class="fas fa-robot"></i>
+                    <h2 class="font-bold uppercase text-xs tracking-widest">AI Assistant</h2>
+                </div>
+
+                <div id="ai-chat" class="flex-1 text-sm text-gray-300 space-y-3 mb-4 overflow-y-auto max-h-[300px]">
+                    <div class="bg-white/5 p-3 rounded-2xl rounded-tl-none">Hello! I'm your Quantum AI. Try asking me "What is the factorial of 10?"</div>
+                </div>
+
+                <div class="relative">
+                    <input id="ai-input" type="text" placeholder="Ask anything..." class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm focus:outline-none focus:border-pink-500/50" oninput="predict()">
+                    <button onclick="askAI()" class="absolute right-2 top-2 text-pink-500 hover:text-pink-400 p-1">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                    <!-- Predictions -->
+                    <div id="predictions" class="absolute bottom-full left-0 w-full mb-1 flex flex-col gap-1"></div>
+                </div>
+            </div>
+
+            <!-- Features -->
+            <div class="glass rounded-3xl p-5">
+                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-4">Modern Insights</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400">
+                            <i class="fas fa-brain text-xs"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold">Predictive Engine</p>
+                            <p class="text-[10px] text-gray-500">Auto-suggests complex formulas</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400">
+                            <i class="fas fa-microchip text-xs"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold">Heuristic NLP</p>
+                            <p class="text-[10px] text-gray-500">Natural language math processing</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentInput = "";
+        let currentOp = null;
+        let prevInput = "";
+
+        const display = document.getElementById('display');
+        const history = document.getElementById('history');
+
+        function append(val) {
+            if (display.innerText === "0" && val !== ".") currentInput = "";
+            currentInput += val;
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = "";
+            currentOp = null;
+            prevInput = "";
+            display.innerText = "0";
+            history.innerText = "";
+        }
+
+        function updateDisplay() {
+            display.innerText = currentInput || "0";
+        }
+
+        async function setOp(op) {
+            const unary = ['sin', 'cos', 'tan', 'log', 'ln', 'sqrt', 'fact'];
+            if (unary.includes(op)) {
+                await performCalculation(op, [parseFloat(currentInput)]);
+            } else {
+                currentOp = op;
+                prevInput = currentInput;
+                currentInput = "";
+                history.innerText = `${prevInput} ${op}`;
+                updateDisplay();
+            }
+        }
+
+        async function calculate() {
+            if (!currentOp || !prevInput) return;
+            await performCalculation(currentOp, [parseFloat(prevInput), parseFloat(currentInput)]);
+            currentOp = null;
+            prevInput = "";
+        }
+
+        async function performCalculation(op, args) {
+            try {
+                const response = await fetch('http://localhost:5000/calculate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({operation: op, args: args})
+                });
+                const data = await response.json();
+                if (data.success) {
+                    currentInput = data.result.toString();
+                    history.innerText = "";
+                    updateDisplay();
+                } else {
+                    alert("Error: " + data.error);
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function askAI() {
+            const input = document.getElementById('ai-input');
+            const chat = document.getElementById('ai-chat');
+            const query = input.value.trim();
+            if (!query) return;
+
+            chat.innerHTML += `<div class="text-right"><div class="inline-block bg-pink-600/30 p-3 rounded-2xl rounded-tr-none text-white">${query}</div></div>`;
+            input.value = "";
+
+            try {
+                const response = await fetch('http://localhost:5000/ai-assistant', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({query: query})
+                });
+                const data = await response.json();
+                chat.innerHTML += `<div><div class="bg-white/5 p-3 rounded-2xl rounded-tl-none">${data.answer}</div></div>`;
+                chat.scrollTop = chat.scrollHeight;
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function predict() {
+            const input = document.getElementById('ai-input').value;
+            const predDiv = document.getElementById('predictions');
+            if (input.length < 2) {
+                predDiv.innerHTML = "";
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:5000/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({text: input})
+                });
+                const data = await response.json();
+                predDiv.innerHTML = data.suggestions.map(s =>
+                    `<button class="bg-black/80 text-[10px] p-2 rounded border border-white/5 suggest-item text-left" onclick="fillPredict('${s}')">${s}</button>`
+                ).join('');
+            } catch (e) {}
+        }
+
+        function fillPredict(val) {
+            document.getElementById('ai-input').value = `What is the ${val} of `;
+            document.getElementById('predictions').innerHTML = "";
+            document.getElementById('ai-input').focus();
+        }
+    </script>
+</body>
+</html>
